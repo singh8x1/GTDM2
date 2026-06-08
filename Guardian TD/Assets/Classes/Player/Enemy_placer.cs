@@ -26,6 +26,7 @@ public class Enemy_placer : MonoBehaviour
     {
         if (CurrentPlacingEnemy != null)
         {
+            // Raycast from camera to determine where to snap the dragged enemy object
             Ray camray = PlayerCamera.ScreenPointToRay(Input.mousePosition);
             RaycastHit Hitinfo;
             if (Physics.Raycast(camray, out RaycastHit hitInfo, 100f))
@@ -33,6 +34,7 @@ public class Enemy_placer : MonoBehaviour
                 CurrentPlacingEnemy.transform.position = hitInfo.point;
             }
 
+            // On left click, drop the enemy in the level (release reference to stop dragging)
             if (Input.GetMouseButtonDown(0))
             {
                 // if (hitInfo.collider.gameObject.CompareTag("CantPlace"))

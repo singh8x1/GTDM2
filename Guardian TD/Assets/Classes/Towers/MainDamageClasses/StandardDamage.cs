@@ -17,6 +17,7 @@ public class StandardDamage : MonoBehaviour, IDamageMethod
 
     public void Init(float Damage, float Firerate)
     {
+        // Setup initial stats for StandardDamage
         this.Damage = Damage;
         this.Firerate = Firerate;
         Delay = 1f / Firerate;
@@ -25,12 +26,14 @@ public class StandardDamage : MonoBehaviour, IDamageMethod
     {
         if (Target)
         {
+            // Wait for fire rate delay
             if (Delay > 0f)
             {
                 Delay -= Time.deltaTime;
                 return;
             }
 
+            // Apply standard damage by queuing it in the gameloop
             GameloopManager.EnqueueDamageData(new EnemyDamageData(Target, Damage, Target.DamageResistance));
 
 

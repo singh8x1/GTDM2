@@ -22,22 +22,26 @@ public class LaserDamage : MonoBehaviour, IDamageMethod
     {
         if (Target)
         {
+            // Render the laser beam from tower to target
             LaserRenderer.enabled = true;
             LaserRenderer.SetPosition(0, LaserPivot.position);
             LaserRenderer.SetPosition(1, Target.RootPart.position);
 
+            // Wait for fire rate delay
             if (Delay > 0f)
             {
                 Delay -= Time.deltaTime;
                 return;
             }
 
+            // Apply laser damage by queuing it in the gameloop
             GameloopManager.EnqueueDamageData(new EnemyDamageData(Target, Damage, Target.DamageResistance));
 
 
             Delay = 1f / Firerate;
             return;
         }
+        // Turn off laser when no target
         LaserRenderer.enabled = false;
     }
 }
