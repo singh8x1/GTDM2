@@ -20,6 +20,7 @@ public class ProjectileMove : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // Move the projectile forward based on its speed
         if (speed != 0)
         {
             transform.position += transform.forward * (speed * Time.deltaTime);

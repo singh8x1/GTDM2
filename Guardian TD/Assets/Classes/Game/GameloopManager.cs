@@ -24,7 +24,7 @@ public class GameloopManager : MonoBehaviour
    
     private void Start()
     {
-
+        // Initialize queues for damage processing, summoning, and removal
         DamageData = new Queue<EnemyDamageData>();
 
         TowersInGame = new List<TowerBehavior>();
@@ -34,6 +34,7 @@ public class GameloopManager : MonoBehaviour
 
         NodePositions = new Vector3[NodeParent.childCount];
 
+        // Populate NodePositions array with child positions of NodeParent
         for (int i = 0;i< NodePositions.Length; i++)
         {
             NodePositions[i] = NodeParent.GetChild(i).position;
@@ -41,6 +42,7 @@ public class GameloopManager : MonoBehaviour
 
         NodeDistances = new float[NodePositions.Length-1];
 
+        // Calculate distances between consecutive nodes for movement logic
         for (int i = 0; i < NodeDistances.Length; i++)
         {
             NodeDistances[i] = Vector3.Distance(NodePositions[i], NodePositions[i + 1]);
@@ -77,7 +79,7 @@ public class GameloopManager : MonoBehaviour
 
 
             //spawn enemies
-
+            // Summon enemies from queue
             if (EnemyIDsToSummon.Count > 0)
             {
                 for(int i = 0; i < EnemyIDsToSummon.Count; i++)
@@ -89,6 +91,7 @@ public class GameloopManager : MonoBehaviour
             //spawn towers
 
             //move enemies
+            // Prepare data for the MoveEnemiesJob using Unity Job System
             NativeArray<Vector3> NodesToUse = new NativeArray<Vector3>(NodePositions, Allocator.TempJob);
             NativeArray<int> NodeIndices = new NativeArray<int>(Entitysummoner.EnemiesInGame.Count, Allocator.TempJob);
             NativeArray<float> EnemySpeeds = new NativeArray<float>(Entitysummoner.EnemiesInGame.Count, Allocator.TempJob);
@@ -110,9 +113,11 @@ public class GameloopManager : MonoBehaviour
                 deltaTime=Time.deltaTime
             };
 
+            // Schedule and wait for the movement job to complete
             JobHandle MoveJobHandle = MoveJob.Schedule(EnemyAccess);
             MoveJobHandle.Complete();
 
+            // Update node indices and queue enemies for removal if they reach the end
             for(int i=0;i< Entitysummoner.EnemiesInGame.Count; i++)
             {
                 Entitysummoner.EnemiesInGame[i].NodeIndex = NodeIndices[i];
@@ -130,6 +135,7 @@ public class GameloopManager : MonoBehaviour
             //tick towers
 
 
+            // Update all towers to find targets and perform attacks (tick)
             foreach(TowerBehavior tower in TowersInGame)
             {
                 tower.Target = TowerTargeting.GetTarget(tower, TowerTargeting.TargetType.First);
@@ -139,6 +145,7 @@ public class GameloopManager : MonoBehaviour
             //Apply effects
 
 
+            // Process pending damage data and apply damage to enemies
             //damage Enemies enemies
             if (DamageData.Count > 0)
             {
@@ -154,7 +161,7 @@ public class GameloopManager : MonoBehaviour
                 }
             }
             //remove Enemies
-
+            // Remove enemies that are queued for removal
             if (EnemiesToRemove.Count > 0)
             {
                 for(int i=0; i < EnemiesToRemove.Count; i++)

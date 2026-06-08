@@ -15,7 +15,9 @@ public class TowerTargeting
 
   public static Enemy GetTarget(TowerBehavior CurrenTower, TargetType TargetMethod)
     {
+        // Find all enemy colliders within the tower's range using a physics sphere check
         Collider[] EnemiesInRange = Physics.OverlapSphere(CurrenTower.transform.position, CurrenTower.Range, CurrenTower.EnemiesLayer);
+        // Set up NativeArrays to pass necessary data to the Unity Job System for efficient processing
         NativeArray<EnemyData> EnemiesToCalculate = new NativeArray<EnemyData>(EnemiesInRange.Length, Allocator.TempJob);
         NativeArray<Vector3> NodePositions = new NativeArray<Vector3>(GameloopManager.NodePositions, Allocator.TempJob);
         NativeArray<float> NodeDistances = new NativeArray<float>(GameloopManager.NodeDistances, Allocator.TempJob);
@@ -31,6 +33,7 @@ public class TowerTargeting
             EnemiesToCalculate[i] = new EnemyData(CurrentEnemy.transform.position,CurrentEnemy.NodeIndex,CurrentEnemy.Health, EnemyIndexInList);
         }
 
+        // Initialize the targeting Job structure with the gathered arrays and variables
         SearchForEnemy EnemySearchJob = new SearchForEnemy
         {
             _EnemiesToCalculate = EnemiesToCalculate,
@@ -42,6 +45,7 @@ public class TowerTargeting
             TowerPosition = CurrenTower.transform.position
         };
 
+        // Set the initial compare value based on the chosen targeting strategy
         switch((int)TargetMethod)
         {
             case 0: //First
@@ -58,10 +62,12 @@ public class TowerTargeting
 
         }
 
+        // Schedule the job and immediately wait for it to complete on the main thread
         JobHandle dependency = new JobHandle();
         JobHandle SearchJobHandle = EnemySearchJob.Schedule(EnemiesToCalculate.Length, dependency);
         SearchJobHandle.Complete();
 
+        // Check if a valid target was found by the Job and clean up allocated NativeArrays
         if (EnemyToIndex[0] != -1)
         {
             EnemyIndexToReturn = EnemiesToCalculate[EnemyToIndex[0]].EnemyIndex;

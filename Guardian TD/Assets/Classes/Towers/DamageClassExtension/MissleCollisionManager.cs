@@ -15,15 +15,19 @@ public class MissleCollisionManager : MonoBehaviour
     }
    private void OnParticleCollision(GameObject other)
     {
+        // Retrieve intersection data for missile particles hitting objects
         MissleSystem.GetCollisionEvents(other, MissleCollisions);
 
         for(int collisionevent =0; collisionevent<MissleCollisions.Count; collisionevent++)
         {
+            // Play explosion effect at the point of impact
             ExplosionSystem.transform.position = MissleCollisions[collisionevent].intersection;
             ExplosionSystem.Play();
 
+            // Find all enemies within the explosion radius using a physics check
             Collider[] EnemiesInRadius = Physics.OverlapSphere(MissleCollisions[collisionevent].intersection,ExplosionRadius, BaseClass.EnemiesLayer);
             
+            // Apply area-of-effect damage to each enemy caught in the explosion
             for(int i = 0; i < EnemiesInRadius.Length; i++)
             {
                 Enemy EnemyToDamage = Entitysummoner.EnemyTransformPairs[EnemiesInRadius[i].transform.parent];

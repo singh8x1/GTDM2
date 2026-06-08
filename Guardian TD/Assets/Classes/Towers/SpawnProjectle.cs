@@ -22,6 +22,7 @@ public class SpawnProjectle : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // Spawns projectile when the mouse button is clicked
         if(Input.GetMouseButton(0))
         {
             SpawnVFX();
@@ -33,6 +34,7 @@ public class SpawnProjectle : MonoBehaviour
    void SpawnVFX()
     {
         GameObject vfx;
+        // Check if firepoint is set and instantiate the chosen VFX
         if(firePoint != null)
         {
             vfx = Instantiate(effectToSpawn, firePoint.transform.position, Quaternion.identity);

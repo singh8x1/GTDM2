@@ -24,7 +24,7 @@ public class Enemy : MonoBehaviour
     /// </summary>
     public void Init()
     {
-        
+        // Reset health, put the enemy at the start node, and reset target node index
         Health = MaxHealth;
         transform.position = GameloopManager.NodePositions[0];
         NodeIndex = 0;

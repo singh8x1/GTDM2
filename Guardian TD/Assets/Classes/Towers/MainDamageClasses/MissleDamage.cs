@@ -25,17 +25,20 @@ public class MissleDamage : MonoBehaviour, IDamageMethod
     {
         if (Target)
         {
+            // Wait for fire rate delay before firing a missile
             if (Delay > 0f)
             {
                 Delay -= Time.deltaTime;
                 return;
             }
 
+            // Align the missile particle system to face the target
             MissleSystemMain.startRotationX = TowerHead.forward.x;
             MissleSystemMain.startRotationY = TowerHead.forward.y;
             MissleSystemMain.startRotationZ = TowerHead.forward.z;
 
 
+            // Fire the missile using the particle system
             MissleSystem.Play();
             Delay = 1f / Firerate;
         }

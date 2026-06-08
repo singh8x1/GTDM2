@@ -27,6 +27,7 @@ public class TowerPlacement : MonoBehaviour
     {
         if (CurrentPlacingTower != null)
         {
+            // Cast a ray from the camera to the mouse cursor to determine placement position
             Ray camray = PlayerCamera.ScreenPointToRay(Input.mousePosition);
             RaycastHit HitInfo;
             if (Physics.Raycast(camray, out HitInfo, 100f))
@@ -34,6 +35,7 @@ public class TowerPlacement : MonoBehaviour
                 CurrentPlacingTower.transform.position = HitInfo.point;
             }
 
+            // Cancel placement if 'Q' is pressed
             if(Input.GetKeyDown(KeyCode.Q))
             {
                 Destroy(CurrentPlacingTower);
@@ -42,16 +44,20 @@ public class TowerPlacement : MonoBehaviour
             }
 
           
+            // Handle left mouse click to confirm placement, ensuring the target area is valid
             if (Input.GetMouseButtonDown(0) && HitInfo.collider.gameObject != null)
             {
+              // Prevent placement on objects tagged as "CantPlace"
               if (!HitInfo.collider.gameObject.CompareTag("CantPlace"))
                 {
                    BoxCollider TowerCollider = CurrentPlacingTower.gameObject.GetComponent<BoxCollider>();
                     TowerCollider.isTrigger = true;
                     
                     
+                   // Define the bounding box for an overlap check to prevent placing towers inside each other
                    Vector3 BoxCenter = CurrentPlacingTower.gameObject.transform.position + TowerCollider.center;
                    Vector3 HalfExtents = TowerCollider.size / 2;
+                // If there are no collisions with other placement colliders, finalize the placement
                 if (!Physics.CheckBox(BoxCenter, HalfExtents, Quaternion.identity, PlacementCheckMask, QueryTriggerInteraction.Ignore))
               {
                         GameloopManager.TowersInGame.Add(CurrentPlacingTower.GetComponent<TowerBehavior>());

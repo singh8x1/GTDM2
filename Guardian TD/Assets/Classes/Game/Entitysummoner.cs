@@ -33,8 +33,10 @@ public class Entitysummoner : MonoBehaviour
             EnemiesInGame = new List<Enemy>();
 
 
+            // Load all enemy scriptable objects from the Resources folder
             Enemiessummondata[] Enemies = Resources.LoadAll<Enemiessummondata>("Enemies");
             //Debug.Log(Enemies[0].name);
+            // Populate the prefabs dictionary and initialize an object pool queue for each enemy type
             foreach (Enemiessummondata enemy in Enemies)
             {
                 EnemyPrefabs.Add(enemy.EnemyID, enemy.EnemyPrefab);
@@ -57,11 +59,13 @@ public class Entitysummoner : MonoBehaviour
     {
         /** \To check the summoned enemy in game */
         Enemy SummonedEnemy = null;
+        // Check if the requested enemy ID exists in the loaded prefabs
         if (EnemyPrefabs.ContainsKey(EnemyID))
         {
 
             Queue<Enemy> RefrencedQueue = EnemyObjectPools[EnemyID];
 
+            // If an inactive enemy is available in the pool, reuse it (Dequeue)
             if (RefrencedQueue.Count > 0)
             {
                 //deque
@@ -72,6 +76,7 @@ public class Entitysummoner : MonoBehaviour
             }
             else
             {
+                // If the pool is empty, instantiate a new enemy object at the starting node
                 //intiating
                 GameObject NewEnemy = Instantiate(EnemyPrefabs[EnemyID], GameloopManager.NodePositions[0], Quaternion.identity);
                 SummonedEnemy = NewEnemy.GetComponent<Enemy>();
@@ -84,6 +89,7 @@ public class Entitysummoner : MonoBehaviour
             return null;
         }
 
+        // Add the newly summoned (or reused) enemy to active tracking lists and dictionaries
         EnemiesInGame.Add(SummonedEnemy);
          EnemiesInGameTransform.Add(SummonedEnemy.transform);
        // if (!EnemyTransformPairs.ContainsKey(SummonedEnemy.transform))
@@ -98,7 +104,9 @@ public class Entitysummoner : MonoBehaviour
    /// <param name="EnemyToRemove"></param>
    public static void RemoveEnemy(Enemy EnemyToRemove)
     {
+        // Enqueue the enemy back into its respective object pool for future reuse
         EnemyObjectPools[EnemyToRemove.ID].Enqueue(EnemyToRemove);
+        // Deactivate the enemy object in the scene
         EnemyToRemove.gameObject.SetActive(false);
 
         EnemyTransformPairs.Remove(EnemyToRemove.transform);
